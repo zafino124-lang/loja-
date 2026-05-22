@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NetRápida</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:#E60000; --dark:#0d0d0d; --bg:#f4f4f6; --white:#fff;
+  --muted:#888; --border:#e8e8e8; --green:#00c964; --yellow:#f5a623; --blue:#3b9eff;
+  --shadow:0 4px 28px rgba(0,0,0,.10); --shadow-lg:0 8px 40px rgba(0,0,0,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',sans-serif;background:var(--bg);min-height:100vh;color:var(--dark)}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+#adminScreen{background:#111;color:#f0f0f0}
+
+/* ── HERO ── */
+.hero{background:var(--red);padding:36px 20px 72px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero::after{content:'';position:absolute;bottom:-80px;left:-40px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.04)}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.15);color:#fff;font-size:.7rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:12px}
+.hero-title{font-size:2.1rem;font-weight:900;color:#fff;line-height:1.1;margin-bottom:6px}
+.hero-sub{font-size:.88rem;color:rgba(255,255,255,.82)}
+
+/* ── WRAP ── */
+.wrap{margin:-36px 16px 30px;position:relative;z-index:10}
+
+/* ── CARDS ── */
+.card{background:var(--white);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+.card-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:14px}
+
+/* ── INPUTS ── */
+.lbl{display:block;font-size:.8rem;font-weight:600;color:#444;margin-bottom:5px}
+.inp{width:100%;background:#f8f8f8;border:2px solid var(--border);border-radius:12px;padding:13px 15px;font-family:'Outfit',sans-serif;font-size:.98rem;color:var(--dark);outline:none;transition:border-color .2s;margin-bottom:12px}
+.inp:focus{border-color:var(--red);background:#fff9f9}
+.inp:last-of-type{margin-bottom:0}
+.inp::placeholder{color:#bbb}
+
+/* ── PACOTES ── */
+.pac-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pac{border:2px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .18s;background:#fafafa;user-select:none;position:relative}
+.pac:active{transform:scale(.96)}
+.pac.hot::after{content:'POPULAR';position:absolute;top:-1px;right:-1px;background:var(--red);color:#fff;font-size:.5rem;font-weight:800;padding:3px 7px;border-radius:0 12px 0 8px;letter-spacing:.08em}
+.pac.sel{border-color:var(--red);background:#fff5f5;transform:scale(1.02);box-shadow:0 4px 18px rgba(230,0,0,.14)}
+.pac-sz{font-size:1.45rem;font-weight:900;line-height:1;margin-bottom:2px}
+.pac.sel .pac-sz{color:var(--red)}
+.pac-vl{font-size:.68rem;color:var(--muted);margin-bottom:7px}
+.pac-pr{background:var(--dark);color:#fff;border-radius:20px;padding:4px 12px;font-size:.78rem;font-weight:700;display:inline-block}
+.pac.sel .pac-pr{background:var(--red)}
+
+/* ── MÉTODOS PAGAMENTO ── */
+.pay-opts{display:flex;flex-direction:column;gap:10px}
+.pay-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--border);border-radius:14px;cursor:pointer;transition:all .18s;background:#fafafa}
+.pay-opt.sel{border-color:var(--green);background:#f0fff8}
+.pay-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:900;color:#fff;flex-shrink:0}
+.pay-ico.mp{background:#00a550}
+.pay-ico.em{background:#e30613}
+.pay-name{flex:1}
+.pay-title{font-weight:700;font-size:.93rem}
+.pay-desc{font-size:.76rem;color:var(--muted);margin-top:1px}
+.pay-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s}
+.pay-opt.sel .pay-radio{border-color:var(--green);background:var(--green)}
+.pay-opt.sel .pay-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+
+/* ── RESUMO ── */
+.res-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:.88rem}
+.res-row:last-child{border-bottom:none;font-weight:700}
+.res-lbl{color:var(--muted)}
+.res-total{color:var(--red);font-size:1.05rem}
+
+/* ── BTNS ── */
+.btn{width:100%;background:var(--red);color:#fff;border:none;border-radius:14px;padding:16px;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 20px rgba(230,0,0,.28);transition:all .18s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.dark{background:var(--dark);box-shadow:none}
+.btn.outline{background:transparent;color:var(--dark);border:2px solid var(--border);box-shadow:none}
+.btn.green{background:var(--green);box-shadow:none}
+.btn.sm{padding:9px 16px;font-size:.8rem;border-radius:10px;width:auto}
+
+/* ── LOADING ── */
+.spinner{width:20px;height:20px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── WAITING SCREEN ── */
+#waitScreen .wait-ico{font-size:3rem;animation:bounce 1s infinite;display:block;text-align:center;margin-bottom:16px}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.wait-steps{background:var(--white);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.wait-step{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:.88rem}
+.wait-step:last-child{border-bottom:none}
+.wdot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0}
+.wdot.done{background:var(--green);color:#fff}
+.wdot.act{background:var(--red);color:#fff;animation:pp 1.5s infinite}
+.wdot.wait{background:#f0f0f0;color:#bbb}
+@keyframes pp{0%,100%{box-shadow:0 0 0 0 rgba(230,0,0,.3)}50%{box-shadow:0 0 0 8px rgba(230,0,0,0)}}
+
+/* ── SUCCESS ── */
+.suc-circle{width:88px;height:88px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin:0 auto 22px;box-shadow:0 0 0 16px rgba(0,200,100,.1);animation:popIn .45s .1s both}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.track-box{background:var(--white);border-radius:18px;padding:20px;box-shadow:var(--shadow);text-align:center;margin-bottom:14px}
+.track-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:7px}
+.track-code{font-size:2.2rem;font-weight:900;color:var(--red);letter-spacing:.15em;margin-bottom:5px}
+
+/* ── ADMIN ── */
+.a-header{background:#1a1a1a;border-bottom:1px solid rgba(255,255,255,.08);padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.a-logo{font-size:1.05rem;font-weight:900;color:#f0f0f0}
+.a-logo span{color:var(--red)}
+.a-tabs{display:flex;background:#1a1a1a;border-bottom:1px solid rgba(255,255,255,.08);overflow-x:auto;scrollbar-width:none}
+.a-tabs::-webkit-scrollbar{display:none}
+.a-tab{flex:1;min-width:70px;padding:13px 8px;text-align:center;font-size:.72rem;font-weight:600;color:#666;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.a-tab.active{color:var(--red);border-bottom-color:var(--red)}
+.a-tab-ico{font-size:1rem;display:block;margin-bottom:2px}
+.a-page{display:none;padding:20px}
+.a-page.active{display:block;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.a-card{background:#1a1a1a;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;margin-bottom:14px}
+.a-card.red{border-color:var(--red);background:rgba(230,0,0,.12)}
+.a-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#666;margin-bottom:12px;margin-top:18px}
+.a-title:first-child{margin-top:0}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px}
+.stat{background:#1a1a1a;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;text-align:center}
+.stat.red{border-color:var(--red);background:rgba(230,0,0,.1)}
+.stat-val{font-size:1.9rem;font-weight:900;line-height:1;margin-bottom:3px}
+.stat.red .stat-val{color:var(--red)}
+.stat-lbl{font-size:.7rem;color:#666}
+.pedido-item{background:#1a1a1a;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-bottom:10px;transition:border-color .2s}
+.pedido-item:hover{border-color:rgba(230,0,0,.3)}
+.ped-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.ped-nome{font-weight:700;font-size:.92rem;color:#f0f0f0}
+.ped-id{font-size:.7rem;color:#555;margin-top:1px}
+.ped-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:.76rem;color:#666;margin-bottom:10px}
+.ped-meta span{display:flex;align-items:center;gap:3px}
+.ped-acts{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:700}
+.badge.pend{background:rgba(245,166,35,.15);color:var(--yellow);border:1px solid rgba(245,166,35,.3)}
+.badge.pago{background:rgba(0,201,100,.15);color:var(--green);border:1px solid rgba(0,201,100,.3)}
+.badge.env{background:rgba(59,158,255,.15);color:var(--blue);border:1px solid rgba(59,158,255,.3)}
+.badge.err{background:rgba(230,0,0,.15);color:var(--red);border:1px solid rgba(230,0,0,.3)}
+.a-inp{width:100%;background:#222;border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:12px 14px;color:#f0f0f0;font-family:'Outfit',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s;margin-bottom:12px}
+.a-inp:focus{border-color:var(--red)}
+.a-inp::placeholder{color:#444}
+.a-lbl{display:block;font-size:.76rem;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.a-btn{padding:9px 16px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;border:none;transition:all .18s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.a-btn.red{background:var(--red);color:#fff}
+.a-btn.green{background:rgba(0,201,100,.15);color:var(--green);border:1px solid rgba(0,201,100,.3)}
+.a-btn.blue{background:rgba(59,158,255,.15);color:var(--blue);border:1px solid rgba(59,158,255,.3)}
+.a-btn.ghost{background:transparent;color:#666;border:1px solid rgba(255,255,255,.1)}
+.a-btn.full{width:100%;justify-content:center;padding:14px}
+.a-btn:active{transform:scale(.97)}
+.dot-live{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── OVERLAY ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.sheet{background:var(--white);border-radius:20px 20px 0 0;padding:22px 20px 30px;width:100%;max-width:480px;animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-title{font-size:.98rem;font-weight:800;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.sheet-close{cursor:pointer;color:var(--muted);font-size:1.3rem}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--dark);color:#fff;border-radius:20px;padding:11px 20px;font-size:.83rem;font-weight:600;z-index:999;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--red)}
+.toast.success{background:var(--green)}
+
+@media(min-width:480px){
+  .sheet{border-radius:20px;margin:20px}
+  .overlay{align-items:center}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PLATAFORMA CLIENTE
+════════════════════════════════════════════════════════════════ -->
+<div class="screen active" id="clienteScreen">
+
+  <!-- FORMULÁRIO -->
+  <div id="formView">
+    <div class="hero">
+      <div class="hero-badge" id="lojaNome">📶 NetRápida</div>
+      <div class="hero-title">Internet rápida<br>para o teu número</div>
+      <div class="hero-sub">Sem cadastro · Pagamento seguro</div>
+    </div>
+
+    <div class="wrap">
+      <div style="text-align:center;margin-bottom:14px">
+        <a href="#" onclick="showCheckStatus(event)" style="font-size:.82rem;color:var(--red);font-weight:600;text-decoration:none">Ver estado do meu pedido 🔍</a>
+        &nbsp;·&nbsp;
+        <a href="#" onclick="showAdmin(event)" style="font-size:.82rem;color:var(--muted);text-decoration:none">Admin</a>
+      </div>
+
+      <div class="card">
+        <div class="card-lbl">👤 Os teus dados</div>
+        <label class="lbl">O teu nome</label>
+        <input class="inp" id="cNome" placeholder="Ex: João Machava" autocomplete="off">
+        <label class="lbl">Número Vodacom para receber os megas</label>
+        <input class="inp" id="cNumero" placeholder="84XXXXXXX" type="tel" maxlength="9" autocomplete="off" style="margin-bottom:0">
+      </div>
+
+      <div class="card">
+        <div class="card-lbl">📦 Escolhe o teu pacote</div>
+        <div class="pac-grid" id="pacGrid">
+          <div style="text-align:center;padding:20px;color:var(--muted);grid-column:span 2;font-size:.85rem">A carregar pacotes...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-lbl">💳 Método de pagamento</div>
+        <div class="pay-opts" id="payOpts">
+          <div style="text-align:center;padding:20px;color:var(--muted);font-size:.85rem">A carregar métodos...</div>
+        </div>
+        <div id="payNumBox" style="display:none;margin-top:12px">
+          <label class="lbl" id="payNumLbl">Número M-Pesa para debitar</label>
+          <input class="inp" id="cPayNum" placeholder="84XXXXXXX" type="tel" maxlength="9" style="margin-bottom:4px">
+          <div style="font-size:.76rem;color:var(--muted)">O pop-up de confirmação será enviado para este número</div>
+        </div>
+      </div>
+
+      <div class="card" id="resumoCard" style="display:none">
+        <div class="card-lbl">🧾 Resumo</div>
+        <div class="res-row"><span class="res-lbl">Pacote</span><span id="rPac">—</span></div>
+        <div class="res-row"><span class="res-lbl">Número</span><span id="rNum">—</span></div>
+        <div class="res-row"><span class="res-lbl">Pagamento</span><span id="rPay">—</span></div>
+        <div class="res-row"><span class="res-lbl">Total</span><span class="res-total" id="rTotal">—</span></div>
+      </div>
+
+      <button class="btn" id="btnPagar" onclick="iniciarPagamento()">🔒 Pagar agora</button>
+      <p style="text-align:center;font-size:.72rem;color:#aaa;margin-top:10px;padding-bottom:28px">
+        Pagamento processado em segurança via M-Pesa / e-Mola
+      </p>
+    </div>
+  </div>
+
+  <!-- AGUARDAR PAGAMENTO -->
+  <div id="waitView" style="display:none">
+    <div class="hero" style="padding-bottom:40px">
+      <div class="hero-badge">⏳ A processar</div>
+      <div class="hero-title">A aguardar<br>confirmação</div>
+      <div class="hero-sub">Verifica o teu telemóvel</div>
+    </div>
+    <div class="wrap" style="margin-top:-20px">
+      <div class="card" style="text-align:center;padding:28px 20px">
+        <span class="wait-ico">📱</span>
+        <div style="font-size:1.1rem;font-weight:800;margin-bottom:6px">Pop-up enviado!</div>
+        <div style="font-size:.85rem;color:var(--muted);margin-bottom:20px;line-height:1.5">
+          Deves ter recebido um pop-up no teu telemóvel a pedir o PIN.<br>Confirma para activar o pedido.
+        </div>
+        <div class="wait-steps">
+          <div class="wait-step"><div class="wdot done">✓</div><div>Pedido criado com sucesso</div></div>
+          <div class="wait-step"><div class="wdot done">✓</div><div>Pop-up enviado para o teu telemóvel</div></div>
+          <div class="wait-step" id="wStep3"><div class="wdot act" id="wDot3">⏳</div><div id="wTxt3">A aguardar confirmação do PIN...</div></div>
+          <div class="wait-step"><div class="wdot wait">📶</div><div>Megas serão enviados após confirmação</div></div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:.8rem;color:var(--muted);padding:10px 0 20px">
+        Código do pedido: <strong id="waitCode" style="color:var(--red)">—</strong>
+      </div>
+      <button class="btn outline" onclick="cancelarEspera()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- SUCESSO -->
+  <div id="sucView" style="display:none">
+    <div class="hero" style="padding-bottom:40px">
+      <div class="hero-badge">✅ Confirmado</div>
+      <div class="hero-title">Pagamento<br>confirmado!</div>
+      <div class="hero-sub">O revendedor irá enviar os megas em breve</div>
+    </div>
+    <div class="wrap" style="margin-top:-20px">
+      <div class="suc-circle">✓</div>
+      <div class="track-box">
+        <div class="track-lbl">Código de rastreio</div>
+        <div class="track-code" id="sucCode">——</div>
+        <div style="font-size:.76rem;color:var(--muted)">Guarda este código para acompanhar o teu pedido</div>
+      </div>
+      <button class="btn dark" onclick="novoPedido()">+ Fazer novo pedido</button>
+    </div>
+  </div>
+
+</div><!-- /clienteScreen -->
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PAINEL ADMIN
+════════════════════════════════════════════════════════════════ -->
+<div class="screen" id="adminScreen">
+
+  <!-- LOGIN -->
+  <div id="loginView" style="display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px">
+    <div style="background:#1a1a1a;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:28px 24px;width:100%;max-width:360px">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-size:2rem;margin-bottom:8px">🔐</div>
+        <div style="font-size:1.2rem;font-weight:900;color:#f0f0f0">Painel Admin</div>
+        <div style="font-size:.82rem;color:#555;margin-top:4px">NetGateway</div>
+      </div>
+      <label class="a-lbl">Senha de acesso</label>
+      <input class="a-inp" id="loginSenha" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')fazerLogin()">
+      <button class="a-btn red full" onclick="fazerLogin()">Entrar</button>
+      <div style="text-align:center;margin-top:14px">
+        <a href="#" onclick="voltarCliente(event)" style="font-size:.8rem;color:#555;text-decoration:none">← Voltar à loja</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashView" style="display:none">
+    <div class="a-header">
+      <div class="a-logo">Net<span>Gateway</span> Admin</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="dot-live"></div>
+        <span style="font-size:.72rem;color:#555">Online</span>
+        <button class="a-btn ghost" style="padding:5px 10px;font-size:.72rem" onclick="fazerLogout()">Sair</button>
+      </div>
+    </div>
+
+    <div class="a-tabs">
+      <div class="a-tab active" onclick="aTab('pedidos',this)"><span class="a-tab-ico">📥</span>Pedidos</div>
+      <div class="a-tab" onclick="aTab('stats',this)"><span class="a-tab-ico">📊</span>Stats</div>
+      <div class="a-tab" onclick="aTab('config',this)"><span class="a-tab-ico">⚙️</span>Config</div>
+    </div>
+
+    <!-- TAB PEDIDOS -->
+    <div class="a-page active" id="aPagePedidos">
+      <div class="a-title">Pedidos recentes</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <button class="a-btn ghost" onclick="filtrarPedidos('todos')" id="fTodos" style="border-color:rgba(230,0,0,.5);color:var(--red)">Todos</button>
+        <button class="a-btn ghost" onclick="filtrarPedidos('pagamento_iniciado')">Aguardando</button>
+        <button class="a-btn ghost" onclick="filtrarPedidos('pago')">Pagos</button>
+        <button class="a-btn ghost" onclick="filtrarPedidos('enviado')">Enviados</button>
+      </div>
+      <div id="aPedidosList"></div>
+    </div>
+
+    <!-- TAB STATS -->
+    <div class="a-page" id="aPageStats">
+      <div class="stats-grid">
+        <div class="stat red"><div class="stat-val" id="sPend">0</div><div class="stat-lbl">Pendentes</div></div>
+        <div class="stat"><div class="stat-val" id="sPagos">0</div><div class="stat-lbl">Pagos</div></div>
+        <div class="stat"><div class="stat-val" id="sHoje">0</div><div class="stat-lbl">Hoje</div></div>
+        <div class="stat"><div class="stat-val" id="sTotal">0</div><div class="stat-lbl">Total</div></div>
+      </div>
+      <div class="a-card" style="text-align:center;margin-top:14px">
+        <div style="font-size:.68rem;color:#555;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Receita Hoje</div>
+        <div style="font-size:2.4rem;font-weight:900;color:var(--red)" id="sRecHoje">0 MZN</div>
+      </div>
+      <div class="a-card" style="text-align:center">
+        <div style="font-size:.68rem;color:#555;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Receita Total</div>
+        <div style="font-size:2.4rem;font-weight:900;color:#f0f0f0" id="sRecTotal">0 MZN</div>
+      </div>
+    </div>
+
+    <!-- TAB CONFIG -->
+    <div class="a-page" id="aPageConfig">
+      <div class="a-title">Estado da loja</div>
+      <div class="a-card" style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-weight:600;font-size:.9rem;color:#f0f0f0">Loja activa</div>
+          <div style="font-size:.76rem;color:#555;margin-top:2px">Clientes podem fazer pedidos</div>
+        </div>
+        <label style="position:relative;width:44px;height:24px">
+          <input type="checkbox" id="togAtivo" style="opacity:0;width:0;height:0" onchange="toggleLoja()">
+          <span id="togSlider" style="position:absolute;inset:0;background:#333;border-radius:24px;cursor:pointer;transition:.3s;border:1px solid rgba(255,255,255,.1)">
+            <span id="togKnob" style="position:absolute;height:18px;width:18px;left:2px;bottom:2px;background:#555;border-radius:50%;transition:.3s"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="a-title">Configurações gerais</div>
+      <div class="a-card">
+        <label class="a-lbl">Nome da loja</label>
+        <input class="a-inp" id="confNome" placeholder="Ex: NetRápida">
+        <button class="a-btn red" onclick="salvarConfig()">💾 Guardar</button>
+      </div>
+
+      <div class="a-title">Credenciais e2Payments</div>
+      <div class="a-card">
+        <div style="font-size:.82rem;color:#555;line-height:1.6;margin-bottom:12px">
+          As credenciais são configuradas no ficheiro <code style="background:#222;padding:2px 6px;border-radius:4px;color:#f0f0f0">.env</code> do servidor.<br>
+          Vai a <strong style="color:#f0f0f0">e2payments.explicador.co.mz/admin/credentials</strong> para obter as tuas chaves.
+        </div>
+        <div style="background:#222;border-radius:10px;padding:12px;font-family:monospace;font-size:.78rem;color:#888;line-height:2">
+          E2PAY_CLIENT_ID=<span style="color:var(--red)">cole_aqui</span><br>
+          E2PAY_CLIENT_SECRET=<span style="color:var(--red)">cole_aqui</span><br>
+          E2PAY_MPESA_WALLET_ID=<span style="color:var(--red)">cole_aqui</span><br>
+          ADMIN_PASSWORD=<span style="color:var(--red)">muda_isto</span>
+        </div>
+      </div>
+
+      <div class="a-title">Link para os clientes</div>
+      <div class="a-card">
+        <div style="background:#222;border-radius:10px;padding:12px;font-size:.8rem;color:#888;word-break:break-all;margin-bottom:10px" id="aClientLink">—</div>
+        <button class="a-btn ghost" onclick="copyLink()">📋 Copiar link</button>
+      </div>
+
+      <button class="a-btn ghost full" style="margin-top:8px" onclick="voltarCliente(event)">← Ver loja do cliente</button>
+    </div>
+  </div>
+
+</div><!-- /adminScreen -->
+
+<!-- OVERLAY CHECK STATUS -->
+<div class="overlay" id="overlayCheck">
+  <div class="sheet">
+    <div class="sheet-title">Ver estado do pedido <span class="sheet-close" onclick="closeOverlay('overlayCheck')">✕</span></div>
+    <label class="lbl">Código de rastreio</label>
+    <input class="inp" id="inTrack" placeholder="Ex: NR-12345" autocomplete="off" style="margin-bottom:10px">
+    <button class="btn" style="box-shadow:none" onclick="consultarEstado()">🔍 Consultar</button>
+    <div id="checkResult" style="margin-top:12px;display:none"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = ''; // vazio = mesmo domínio
+let adminToken = null;
+let selPac = null, selPay = null, currentPedidoId = null;
+let pollTimer = null;
+let adminFiltro = 'todos';
+
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+async function carregarConfig() {
+  try {
+    const res = await fetch(API + '/api/config');
+    const cfg = await res.json();
+    document.getElementById('lojaNome').textContent = '📶 ' + cfg.nomeLoja;
+    document.title = cfg.nomeLoja;
+    renderPacotes(cfg.pacotes);
+    renderMetodos(cfg.metodos);
+  } catch(e) {
+    console.error('Erro ao carregar config:', e);
+  }
+}
+
+function renderPacotes(pacotes) {
+  const grid = document.getElementById('pacGrid');
+  grid.innerHTML = pacotes.map(p => `
+    <div class="pac${p.id==='1gb'?' hot':''}" onclick="selPacote(this,'${p.id}','${p.nome}',${p.preco})">
+      <div class="pac-sz">${p.nome}</div>
+      <div class="pac-vl">${p.validade}</div>
+      <div class="pac-pr">${p.preco} MZN</div>
+    </div>
+  `).join('');
+}
+
+function renderMetodos(metodos) {
+  const el = document.getElementById('payOpts');
+  if (!metodos || !metodos.length) {
+    el.innerHTML = `<div style="padding:14px;text-align:center;font-size:.85rem;color:var(--muted)">Métodos de pagamento não configurados no servidor.</div>`;
+    return;
+  }
+  el.innerHTML = metodos.map(m => `
+    <div class="pay-opt" onclick="selMetodo(this,'${m}')">
+      <div class="pay-ico ${m==='MPESA'?'mp':'em'}">${m==='MPESA'?'M-PESA':'e-Mola'}</div>
+      <div class="pay-name">
+        <div class="pay-title">${m==='MPESA'?'M-Pesa':'e-Mola'}</div>
+        <div class="pay-desc">Pop-up automático no teu telemóvel</div>
+      </div>
+      <div class="pay-radio"></div>
+    </div>
+  `).join('');
+}
+
+function selPacote(el, id, nome, preco) {
+  document.querySelectorAll('.pac').forEach(p => p.classList.remove('sel'));
+  el.classList.add('sel');
+  selPac = { id, nome, preco };
+  updateResumo();
+}
+
+function selMetodo(el, m) {
+  document.querySelectorAll('.pay-opt').forEach(p => p.classList.remove('sel'));
+  el.classList.add('sel');
+  selPay = m;
+  const lbl = m === 'MPESA' ? 'M-Pesa' : 'e-Mola';
+  document.getElementById('payNumLbl').textContent = `Número ${lbl} para debitar`;
+  document.getElementById('payNumBox').style.display = 'block';
+  updateResumo();
+}
+
+['cNome','cNumero'].forEach(id => document.getElementById(id).addEventListener('input', updateResumo));
+
+function updateResumo() {
+  const nome = document.getElementById('cNome').value.trim();
+  const num = document.getElementById('cNumero').value.trim();
+  const show = selPac && selPay && nome && num.length >= 9;
+  document.getElementById('resumoCard').style.display = show ? 'block' : 'none';
+  if (show) {
+    document.getElementById('rPac').textContent = selPac.nome;
+    document.getElementById('rNum').textContent = fmtNum(num);
+    document.getElementById('rPay').textContent = selPay === 'MPESA' ? 'M-Pesa' : 'e-Mola';
+    document.getElementById('rTotal').textContent = selPac.preco + ' MZN';
+  }
+}
+
+// ── PAGAMENTO ────────────────────────────────────────────────────────────────
+async function iniciarPagamento() {
+  const nome = document.getElementById('cNome').value.trim();
+  const numero = document.getElementById('cNumero').value.trim().replace(/\D/g,'');
+  const payNum = document.getElementById('cPayNum').value.trim().replace(/\D/g,'') || numero;
+
+  if (!nome) { toast('Insere o teu nome','error'); return; }
+  if (numero.length !== 9 || (!numero.startsWith('84') && !numero.startsWith('85'))) {
+    toast('Número Vodacom inválido (84 ou 85)','error'); return;
+  }
+  if (!selPac) { toast('Escolhe um pacote','error'); return; }
+  if (!selPay) { toast('Escolhe o método de pagamento','error'); return; }
+  if (payNum.length < 9) { toast('Insere o número de pagamento','error'); return; }
+
+  const btn = document.getElementById('btnPagar');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> A processar...';
+
+  try {
+    const res = await fetch(API + '/api/pagamento/iniciar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nome, numero, pacoteId: selPac.id,
+        metodo: selPay, numeroPagamento: payNum
+      })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      toast(data.erro || 'Erro ao processar pagamento','error');
+      btn.disabled = false;
+      btn.innerHTML = '🔒 Pagar agora';
+      return;
+    }
+
+    currentPedidoId = data.pedidoId;
+    document.getElementById('waitCode').textContent = data.pedidoId;
+    mostrarView('waitView');
+    iniciarPolling(data.pedidoId);
+
+  } catch(e) {
+    toast('Erro de ligação ao servidor','error');
+    btn.disabled = false;
+    btn.innerHTML = '🔒 Pagar agora';
+  }
+}
+
+function iniciarPolling(pedidoId) {
+  let tentativas = 0;
+  pollTimer = setInterval(async () => {
+    tentativas++;
+    if (tentativas > 60) { // 5 minutos máximo
+      clearInterval(pollTimer);
+      document.getElementById('wDot3').className = 'wdot wait';
+      document.getElementById('wTxt3').textContent = 'Tempo esgotado. Verifica manualmente.';
+      return;
+    }
+    try {
+      const res = await fetch(API + `/api/pedido/${pedidoId}/status`);
+      const data = await res.json();
+      if (data.estado === 'pago' || data.estado === 'confirmado' || data.estado === 'enviado') {
+        clearInterval(pollTimer);
+        document.getElementById('wDot3').className = 'wdot done';
+        document.getElementById('wTxt3').textContent = '✓ Pagamento confirmado!';
+        setTimeout(() => {
+          document.getElementById('sucCode').textContent = pedidoId;
+          mostrarView('sucView');
+        }, 1200);
+      } else if (data.estado === 'cancelado' || data.estado === 'erro_pagamento') {
+        clearInterval(pollTimer);
+        toast('Pagamento cancelado ou falhou. Tenta novamente.','error');
+        mostrarView('formView');
+      }
+    } catch(e) {}
+  }, 5000);
+}
+
+function cancelarEspera() {
+  if (pollTimer) clearInterval(pollTimer);
+  mostrarView('formView');
+  document.getElementById('btnPagar').disabled = false;
+  document.getElementById('btnPagar').innerHTML = '🔒 Pagar agora';
+}
+
+function novoPedido() {
+  selPac = null; selPay = null; currentPedidoId = null;
+  document.getElementById('cNome').value = '';
+  document.getElementById('cNumero').value = '';
+  document.getElementById('cPayNum').value = '';
+  document.querySelectorAll('.pac,.pay-opt').forEach(el => el.classList.remove('sel'));
+  document.getElementById('payNumBox').style.display = 'none';
+  document.getElementById('resumoCard').style.display = 'none';
+  document.getElementById('btnPagar').disabled = false;
+  document.getElementById('btnPagar').innerHTML = '🔒 Pagar agora';
+  mostrarView('formView');
+  carregarConfig();
+}
+
+function mostrarView(viewId) {
+  ['formView','waitView','sucView'].forEach(id => {
+    document.getElementById(id).style.display = id === viewId ? 'block' : 'none';
+  });
+  window.scrollTo(0,0);
+}
+
+// ── CHECK STATUS ─────────────────────────────────────────────────────────────
+function showCheckStatus(e) { e.preventDefault(); document.getElementById('overlayCheck').classList.add('show'); }
+
+async function consultarEstado() {
+  const code = document.getElementById('inTrack').value.trim().toUpperCase();
+  if (!code) { toast('Insere o código','error'); return; }
+  try {
+    const res = await fetch(API + `/api/pedido/${code}`);
+    const el = document.getElementById('checkResult');
+    el.style.display = 'block';
+    if (!res.ok) {
+      el.innerHTML = `<div style="background:#fff5f5;border:1px solid #ffd0d0;border-radius:10px;padding:12px;font-size:.84rem;color:#c00;text-align:center">❌ Código não encontrado.</div>`;
+      return;
+    }
+    const p = await res.json();
+    const map = {
+      aguardando_pagamento:['⏳','A aguardar','#f5a623'],
+      pagamento_iniciado:['📱','Pop-up enviado','#3b9eff'],
+      pago:['💰','Pago — a aguardar envio','#00c964'],
+      confirmado:['✅','Confirmado','#00c964'],
+      enviado:['📶','Megas enviados!','#00c964'],
+      cancelado:['❌','Cancelado','#E60000'],
+      erro_pagamento:['⚠️','Erro no pagamento','#E60000']
+    };
+    const [ico, lbl, cor] = map[p.estado] || ['⏳','Desconhecido','#888'];
+    el.innerHTML = `
+      <div style="background:#f8f8f8;border-radius:12px;padding:14px">
+        <div style="font-weight:700;font-size:.93rem;margin-bottom:3px">${p.nome}</div>
+        <div style="font-size:.8rem;color:#777;margin-bottom:10px">${fmtNum(p.numero)} · ${p.pacoteNome} · ${p.preco} MZN via ${p.metodo}</div>
+        <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:${cor};font-size:.98rem">${ico} ${lbl}</div>
+      </div>`;
+  } catch(e) {
+    toast('Erro de ligação','error');
+  }
+}
+
+// ── ADMIN ────────────────────────────────────────────────────────────────────
+function showAdmin(e) {
+  e.preventDefault();
+  document.getElementById('clienteScreen').classList.remove('active');
+  document.getElementById('adminScreen').classList.add('active');
+  document.getElementById('loginView').style.display = 'flex';
+  document.getElementById('dashView').style.display = 'none';
+}
+
+async function fazerLogin() {
+  const senha = document.getElementById('loginSenha').value;
+  if (!senha) return;
+  try {
+    const res = await fetch(API + '/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha })
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.erro,'error'); return; }
+    adminToken = data.token;
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('dashView').style.display = 'block';
+    document.getElementById('aClientLink').textContent = window.location.origin;
+    carregarAdminPedidos();
+    carregarAdminStats();
+  } catch(e) { toast('Erro de ligação','error'); }
+}
+
+function fazerLogout() {
+  adminToken = null;
+  document.getElementById('loginView').style.display = 'flex';
+  document.getElementById('dashView').style.display = 'none';
+  document.getElementById('loginSenha').value = '';
+}
+
+function voltarCliente(e) {
+  e.preventDefault();
+  document.getElementById('adminScreen').classList.remove('active');
+  document.getElementById('clienteScreen').classList.add('active');
+}
+
+function aTab(id, el) {
+  document.querySelectorAll('.a-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.a-page').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('aPage' + id.charAt(0).toUpperCase() + id.slice(1)).classList.add('active');
+  if (id === 'stats') carregarAdminStats();
+  if (id === 'pedidos') carregarAdminPedidos();
+  if (id === 'config') carregarAdminConfig();
+}
+
+async function carregarAdminPedidos() {
+  try {
+    const res = await fetch(API + '/api/admin/pedidos', { headers: { 'x-admin-password': adminToken } });
+    const pedidos = await res.json();
+    renderAdminPedidos(pedidos);
+  } catch(e) {}
+}
+
+function filtrarPedidos(filtro) {
+  adminFiltro = filtro;
+  document.querySelectorAll('[onclick^="filtrarPedidos"]').forEach(b => {
+    b.style.borderColor = '';
+    b.style.color = '';
+  });
+  event.currentTarget.style.borderColor = 'rgba(230,0,0,.5)';
+  event.currentTarget.style.color = 'var(--red)';
+  carregarAdminPedidos();
+}
+
+function renderAdminPedidos(todos) {
+  const lista = adminFiltro === 'todos' ? todos : todos.filter(p => p.estado === adminFiltro || (adminFiltro === 'pagamento_iniciado' && ['aguardando_pagamento','pagamento_iniciado'].includes(p.estado)));
+  const el = document.getElementById('aPedidosList');
+  if (!lista.length) {
+    el.innerHTML = `<div style="text-align:center;padding:30px;color:#555;font-size:.85rem">Sem pedidos para mostrar.</div>`;
+    return;
+  }
+  const badges = {
+    aguardando_pagamento:'<span class="badge pend">Aguardando</span>',
+    pagamento_iniciado:'<span class="badge pend">Pop-up enviado</span>',
+    pago:'<span class="badge pago">💰 Pago</span>',
+    confirmado:'<span class="badge pago">✅ Confirmado</span>',
+    enviado:'<span class="badge env">📶 Enviado</span>',
+    cancelado:'<span class="badge err">✕ Cancelado</span>',
+    erro_pagamento:'<span class="badge err">⚠️ Erro</span>'
+  };
+  el.innerHTML = lista.map(p => `
+    <div class="pedido-item">
+      <div class="ped-top">
+        <div>
+          <div class="ped-nome">${p.nome}</div>
+          <div class="ped-id">${p.id} · ${fmtDate(p.criadoEm)}</div>
+        </div>
+        ${badges[p.estado] || `<span class="badge pend">${p.estado}</span>`}
+      </div>
+      <div class="ped-meta">
+        <span>📱 ${fmtNum(p.numero)}</span>
+        <span>📦 ${p.pacoteNome}</span>
+        <span>💳 ${p.metodo}</span>
+        <span>💵 ${p.preco} MZN</span>
+      </div>
+      <div class="ped-acts">
+        ${!['enviado','cancelado'].includes(p.estado) ? `
+          ${p.estado === 'pago' || p.estado === 'confirmado' ? `
+            <button class="a-btn blue" onclick="dialUSSD('${p.numero}')">📞 *111#</button>
+            <button class="a-btn green" onclick="atualizarEstado('${p.id}','enviado')">📶 Enviado</button>
+          ` : `
+            <button class="a-btn green" onclick="atualizarEstado('${p.id}','pago')">✅ Confirmar pag.</button>
+          `}
+          <button class="a-btn ghost" onclick="atualizarEstado('${p.id}','cancelado')">✕</button>
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function atualizarEstado(id, estado) {
+  try {
+    await fetch(API + `/api/admin/pedido/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': adminToken },
+      body: JSON.stringify({ estado })
+    });
+    toast(estado === 'enviado' ? '📶 Marcado como enviado!' : estado === 'pago' ? '✅ Pagamento confirmado!' : 'Actualizado','success');
+    carregarAdminPedidos();
+  } catch(e) { toast('Erro','error'); }
+}
+
+function dialUSSD(numero) {
+  window.location.href = 'tel:*111%23';
+}
+
+async function carregarAdminStats() {
+  try {
+    const res = await fetch(API + '/api/admin/stats', { headers: { 'x-admin-password': adminToken } });
+    const s = await res.json();
+    document.getElementById('sPend').textContent = s.pendentes;
+    document.getElementById('sPagos').textContent = s.pagos;
+    document.getElementById('sHoje').textContent = s.pedidosHoje;
+    document.getElementById('sTotal').textContent = s.total;
+    document.getElementById('sRecHoje').textContent = s.receitaHoje + ' MZN';
+    document.getElementById('sRecTotal').textContent = s.receitaTotal + ' MZN';
+  } catch(e) {}
+}
+
+async function carregarAdminConfig() {
+  try {
+    const res = await fetch(API + '/api/config');
+    const cfg = await res.json();
+    document.getElementById('confNome').value = cfg.nomeLoja;
+    const tog = document.getElementById('togAtivo');
+    tog.checked = cfg.ativo;
+    actualizarToggle(cfg.ativo);
+  } catch(e) {}
+}
+
+function toggleLoja() {
+  const ativo = document.getElementById('togAtivo').checked;
+  actualizarToggle(ativo);
+  fetch(API + '/api/admin/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'x-admin-password': adminToken },
+    body: JSON.stringify({ ativo })
+  }).then(() => toast(ativo ? 'Loja activada!' : 'Loja desactivada','success'));
+}
+
+function actualizarToggle(on) {
+  const sl = document.getElementById('togSlider');
+  const kn = document.getElementById('togKnob');
+  sl.style.background = on ? 'rgba(230,0,0,.2)' : '#333';
+  sl.style.borderColor = on ? 'var(--red)' : 'rgba(255,255,255,.1)';
+  kn.style.transform = on ? 'translateX(20px)' : 'translateX(0)';
+  kn.style.background = on ? 'var(--red)' : '#555';
+}
+
+async function salvarConfig() {
+  const nome = document.getElementById('confNome').value.trim();
+  if (!nome) return;
+  await fetch(API + '/api/admin/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'x-admin-password': adminToken },
+    body: JSON.stringify({ nomeLoja: nome })
+  });
+  toast('✅ Config guardada!','success');
+  document.getElementById('lojaNome').textContent = '📶 ' + nome;
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.origin).catch(()=>{});
+  toast('Link copiado!','success');
+}
+
+// ── UTILS ────────────────────────────────────────────────────────────────────
+function fmtNum(n) { if(!n||n.length<9) return n||'—'; return n.slice(0,2)+' '+n.slice(2,5)+' '+n.slice(5); }
+function fmtDate(iso) {
+  const d = new Date(iso), now = new Date();
+  const diff = Math.floor((now-d)/60000);
+  if (diff < 1) return 'Agora';
+  if (diff < 60) return diff+'min atrás';
+  if (d.toDateString()===now.toDateString()) return 'Hoje '+d.toLocaleTimeString('pt',{hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString('pt',{day:'2-digit',month:'short'});
+}
+
+function closeOverlay(id) {
+  document.getElementById(id).classList.remove('show');
+  const res = document.getElementById('checkResult');
+  if (res) { res.style.display = 'none'; }
+}
+
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target===o) o.classList.remove('show'); });
+});
+
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+carregarConfig();
+
+// Auto-reload admin pedidos a cada 10 segundos se admin estiver aberto
+setInterval(() => {
+  if (adminToken && document.getElementById('aPagePedidos').classList.contains('active')) {
+    carregarAdminPedidos();
+  }
+}, 10000);
+</script>
+</body>
+</html>
